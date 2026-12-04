@@ -1,5 +1,7 @@
 # Phase 6A technical evaluation results
 
+**December 4, 2026 follow-up.** The dated run accounts below describe the evidence available at each run. The owner subsequently supplied an exploratory questionnaire covering S1–S5 in place of the incomplete timed exercise. Phase 6A closed as a development milestone with human factual accuracy, comparative performance and numerical usability criteria unmeasured. [Owner's observations](personal-usability-evaluation.md) · [Acceptance criteria at closure](phase6a.md#acceptance-criteria-at-closure)
+
 ## Run 03 — completed with review-focus-v2
 
 The owner authorized run 03 and the amended stop rule. Commit `138cc46` preflighted S1–S10 against the approved dataset and reference hashes. S9's invalid required source stopped it locally (1/1 expected preflight rejection, zero provider calls). The other nine cases ran in the frozen order three times each. All **27/27** scheduled requests returned complete responses from OpenAI `gpt-5.4-mini-2026-03-17`. All 27 passed the original validators. There were zero provider failures, validation rejections, retries or extra probes. Reasoning effort was `none`, output was capped at 1,500 tokens, strict schema was enabled and storage was disabled. [Per-attempt outputs, checks, metrics and provenance](../evaluation/results/live-run-03.json)

@@ -1,5 +1,11 @@
 # Prototype validation history
 
+## Phase 6A milestone closure on December 4, 2026
+
+The complete offline suite passed **201 tests in 151.45 seconds** on Windows. This documentation review used zero additional live API requests. The frozen dataset and reference v2 digests matched the published Run 03 values. Both archived mock results, the three published live-run records, the original protocol and worksheet template were preserved. Personal worksheets and raw journals were excluded from publication.
+
+The owner supplied eight retrospective responses after reviewing S1–S5, including actual Run 03 live candidates. The full written and timed protocol was incomplete. The questionnaire supports personal observations about comprehension, navigation and recommendation specificity. Human-confirmed accuracy and quantitative usability criteria remain unmeasured. [Full questionnaire](personal-usability-evaluation.md) · [Passed, failed and unmeasured criteria](phase6a.md#acceptance-criteria-at-closure) · [Planned dashboard work](phase6b-plan.md)
+
 ## Run 03 technical results and human exercise
 
 The complete Windows offline regression suite passed **201 tests in 144.40 seconds** after the live evaluation. Offline replay checked all 27 saved responses against the bounded schema and evidence rules and checked the displayed candidate packages against their approved case contexts. S9 stopped before transmission. The evaluation used standalone synthetic records. Each of the 29 cumulative journal reservations matched the private ledger by identifier, amount and outcome. [Results and measurement denominators](evaluation-results.md)
