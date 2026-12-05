@@ -1,170 +1,221 @@
-"""Supervisor package: evidence, candidate evaluation and explicit operational approval."""
+
+"""Supervisor case dashboard. Submissions go through the existing authorized services."""
 import json
+
 import streamlit as st
+
+from .analysis import CONFLICT_CODES, MISSING_CODES, TIMING_CODES, build_analysis_request, render_analysis
 from .candidates import CandidateService, FailureProvider, build_request
-from .analysis import build_analysis_request, render_analysis
-from .exceptions import inspect_case, STATUSES
+from .dashboard import Evidence, audit_history, copy, decision_history, details, overview, review_flags, section, title, when
+from .exceptions import STATUSES, inspect_case
 from .models import ALLOWED_TRANSITIONS
 
 
-def render_workbench(store, task_id, case):
-    task, blocker = case['task'], case['blockers'][0]
-    approved = [d for d in case['decisions'] if d.get('scope') != 'CANDIDATE_EVALUATION' and d['decision_type'] in {'APPROVED', 'CORRECTED'}]
-    latest = approved[-1] if approved else {}
-    st.subheader('Supervisor case review')
-    st.write(task['department_area'] + ' — ' + task['description'])
-    a, b, c = st.columns(3)
-    a.metric('Recorded workflow state', case['workflow_state'])
-    b.metric('Human-approved owner', latest.get('approved_owner', 'UNASSIGNED'))
-    c.write('**Human-approved next action**')
-    c.write(latest.get('approved_next_action', 'UNASSIGNED'))
-    st.caption('Candidate evaluation never changes these approved values. Operational approval is a separate action below.')
-    left, right = st.columns(2)
-    with left:
-        st.subheader('Recorded facts and original evidence')
-        st.write('**Blocker:**', blocker['observed_condition'])
-        st.write('**Recorded material status:**', blocker['material_fixture_status'])
-        st.write('**Target / sequence:**', task['target_date_or_sequence'])
-        st.write('**Required items:**', ', '.join(task['required_items']) or 'None recorded')
-        st.caption('Reporter: ' + blocker['reporter_id'] + ' | Reported: ' + blocker['reported_at'])
-        with st.expander('Full task and blocker details'):
-            st.json({'task': task, 'blocker': blocker})
-        st.write('**Missing, conflicting and timing information**')
-        for flag in inspect_case(case):
-            st.warning(flag['code'] + ': ' + flag['message'])
-            st.caption('Evidence: ' + ', '.join(str(r) for r in flag['source_refs']))
-        for source in case['sources']:
-            with st.container(border=True):
-                st.caption(source['source_id'] + ' | ' + source['source_type'] + ' | ' + source['captured_at'])
-                st.text(source['supported_fields_or_note'])
-                st.caption('Submitted by ' + source['submitted_by'] + ' | ' + source.get('material_status', 'Unclassified observation'))
-        with st.expander('Add source observation'):
-            with st.form('workbench-observation-' + task_id):
-                note = st.text_area('New source observation')
-                st.caption('Record what you observed here. A material status alone describes the shipment.')
-                status = st.selectbox('Structured observation', [''] + list(STATUSES))
-                if st.form_submit_button('Save observation'):
-                    try:
-                        store.add_observation(task_id, 'Synthetic supervisor observation', note, status or None)
-                        st.rerun()
-                    except (ValueError, PermissionError) as error:
-                        st.error(str(error))
-    with right:
-        st.subheader('CANDIDATE — not operational approval')
-        service = CandidateService(store)
-        failure = st.checkbox('Simulate provider failure (synthetic test only)')
-        failure_key = 'candidate-error-' + task_id
-        if st.button('Generate CANDIDATE summary'):
-            try:
-                service.generate(task_id, FailureProvider() if failure else None)
-                st.session_state.pop(failure_key, None)
-            except Exception:
-                st.session_state[failure_key] = 'Generation failed or was rejected. Manual operational review remains available.'
-        if failure_key in st.session_state:
-            st.error(st.session_state[failure_key])
-        candidate = None
+QUESTION_FLAGS = {
+    'CLARIFY_UNKNOWN': MISSING_CODES,
+    'RECONCILE_CONFLICT': CONFLICT_CODES,
+    'VERIFY_TIMING': TIMING_CODES,
+    'REVIEW_FIXTURE_CONDITION': {'DAMAGED', 'OUTDATED'},
+    'CLARIFY_LOCAL_WORK': {'NO_LOCAL_WORK'},
+}
+
+
+def candidate_content(candidate, case, evidence):
+    package = candidate['package']
+    identifier = candidate['candidate_id']
+    meta = candidate.get('generation_metadata', {})
+    provider = candidate['provider']
+    if provider in {'mock', 'MockProvider', 'mock_bounded', 'MockAnalysisProvider'}:
+        provenance = 'Deterministic mock'
+    elif meta.get('invocation_mode') == 'live_response':
+        provenance = 'Live model'
+    else:
+        provenance = 'External provider'
+    copy(f'Current candidate {identifier} · {provenance} · {when(package["generated_at"])}')
+    if meta:
+        st.caption(f'Provider mode · {meta.get("invocation_mode", "Unknown")}   |   Model · {meta.get("model", "Unknown")}')
+    if any(d.get('candidate_id') == identifier for d in case['decisions']):
+        st.info('Previously evaluated. Earlier evaluations appear in the case history.')
+
+    if 'analysis' in candidate:
+        request = build_request(case, package['generated_at'])
+        analysis = candidate['analysis']
+        rendered = render_analysis(analysis, build_analysis_request(request))
+        st.markdown('**Clarification questions**')
+        for code, question in zip(analysis['question_codes'], rendered['questions']):
+            copy(question)
+            refs = [ref for flag in request['context']['flags'] if flag['code'] in QUESTION_FLAGS.get(code, ())
+                    for ref in flag['source_refs']]
+            if refs:
+                st.html(evidence.links(refs))
+        st.markdown('**Recommendations for supervisor review**')
+        for recommendation in rendered['recommendations']:
+            copy(recommendation)
+        st.markdown('**CANDIDATE review focus**')
+        for group in rendered['groups']:
+            with st.expander(group['label']):
+                for item in group['items']:
+                    copy(item['text'])
+                    if item.get('material_status'):
+                        copy('Recorded source status · ' + item['material_status'])
+                    st.html(evidence.links(item['source_refs']))
+    else:
+        st.markdown('**Proposed next step for review**')
+        copy(package['candidate_next_step'])
+
+    copy(package['uncertainty_note'])
+    with st.expander('Candidate details and source citations'):
+        status = json.loads(package['supported_status'])
+        details({k: v for k, v in status.items() if k != 'source_observations'})
+        for ref, material in status['source_observations'].items():
+            copy('Recorded source status · ' + material)
+            st.html(evidence.links([ref]))
+        details({'structured missing or UNKNOWN fields': package['missing_fields'], 'conflicts': package['conflicts']})
+        if 'analysis' in candidate:
+            copy(package['candidate_next_step'])
+        st.html(evidence.links(package['source_refs']))
+
+
+def candidate_evaluation(store, task_id, candidate, evidence):
+    identifier = candidate['candidate_id']
+    with st.expander('Evaluate this candidate'):
+        prefix = f'candidate-evaluation-{task_id}-{identifier}'
+        outcome = st.selectbox('Candidate evaluation outcome', ['UNRESOLVED', 'APPROVED', 'CORRECTED', 'REJECTED'],
+                               key=prefix + '-outcome')
+        show_assessment = outcome in ('APPROVED', 'CORRECTED') or st.checkbox(
+            'Include a reviewed status or proposed step', key=prefix + '-additional-' + outcome)
+        with st.form(prefix + '-' + outcome):
+            human_status = human_next = ''
+            if show_assessment:
+                human_status = st.text_area('Human-reviewed status')
+                human_next = st.text_area('Human-reviewed proposed next step (not an operational approval)')
+            rationale = st.text_area('Evaluation rationale / corrections / usefulness notes')
+            refs = st.multiselect('Evaluation supporting sources', candidate['package']['source_refs'],
+                                  format_func=evidence.label)
+            if st.form_submit_button('Record candidate evaluation only'):
+                try:
+                    store.evaluate_candidate(task_id, identifier, outcome, human_status, human_next, rationale, refs)
+                    st.rerun()
+                except (ValueError, PermissionError) as error:
+                    st.error(str(error))
+
+
+def candidate_panel(service, store, task_id, case, evidence):
+    section('candidate', 'CANDIDATE review')
+    st.caption('Proposals for human review. Only the separate supervisor decision can authorize an operational change.')
+    failure_key = 'candidate-error-' + task_id
+    with st.expander('Generation options'):
+        failure = st.checkbox('Simulate provider failure (synthetic test only)', key='simulate-' + task_id)
+    if st.button('Generate CANDIDATE summary', key='generate-' + task_id):
         try:
-            candidate = service.latest(task_id)
-            if candidate is None:
-                st.info('No candidate available. Review the original evidence manually or generate a candidate.')
-            elif candidate.get('stale'):
-                st.warning('Stale candidate: evidence or operational context changed. Regenerate before evaluating.')
-            else:
-                package = candidate['package']; identifier = candidate['candidate_id']
-                provider = candidate['provider']
-                label = 'Deterministic mock — no live-model performance demonstrated' if provider in {'mock', 'MockProvider', 'mock_bounded', 'MockAnalysisProvider'} else 'External provider: ' + provider + ' — quality not validated'
-                st.caption(label)
-                if 'analysis' in candidate:
-                    meta = candidate['generation_metadata']
-                    st.caption('Analysis provenance: ' + meta.get('invocation_mode', 'unverified') +
-                               ' | Model: ' + meta.get('model', 'none'))
-                    st.write('**CANDIDATE review focus — not work priority**')
-                    rendered = render_analysis(candidate['analysis'], build_analysis_request(
-                        build_request(case, package['generated_at'])))
-                    for group in rendered['groups']:
-                        with st.expander(group['label']):
-                            for item in group['items']:
-                                st.text(item['text'])
-                                if item.get('material_status'):
-                                    st.caption('Recorded source status: ' + item['material_status'])
-                                st.caption('Sources: ' + ', '.join(item['source_refs']))
-                    for question in rendered['questions']:
-                        st.write('• ' + question)
-                    for recommendation in rendered['recommendations']:
-                        st.write('• ' + recommendation)
-                    st.caption('Evidence selection and ordering are candidate judgments. Displayed source text is a recorded claim, not independent verification.')
-                st.caption('Candidate ID: ' + identifier + ' | Generated: ' + package['generated_at'])
-                if any(d.get('candidate_id') == identifier for d in case['decisions']):
-                    st.info('Previously evaluated candidate. Earlier evaluations remain in the history below.')
-                st.write('**Candidate recorded-status summary**')
-                st.json(json.loads(package['supported_status']))
-                st.write('**Proposed next step for review:**', package['candidate_next_step'])
-                st.write('**Missing / UNKNOWN (structured fields):**', package['missing_fields'] or 'None flagged')
-                st.caption('Original source notes may describe additional uncertainty.')
-                st.write('**Conflicts:**', package['conflicts'] or 'None flagged')
-                st.info(package['uncertainty_note'])
-                st.caption('Source IDs match the original evidence at left: ' + ', '.join(package['source_refs']))
-                with st.form('candidate-evaluation-' + task_id + '-' + identifier):
-                    st.write('**Evaluate candidate information only**')
-                    outcome = st.selectbox('Candidate evaluation outcome', ['UNRESOLVED','APPROVED','CORRECTED','REJECTED'])
-                    human_status = st.text_area('Human-reviewed status')
-                    human_next = st.text_area('Human-reviewed proposed next step (not an operational approval)')
-                    rationale = st.text_area('Evaluation rationale / corrections / usefulness notes')
-                    refs = st.multiselect('Evaluation supporting sources', package['source_refs'], format_func=lambda ref: ref + ' — ' + next(s['supported_fields_or_note'] for s in case['sources'] if s['source_id'] == ref))
-                    if st.form_submit_button('Record candidate evaluation only'):
-                        try:
-                            store.evaluate_candidate(task_id, identifier, outcome, human_status, human_next, rationale, refs)
-                            st.rerun()
-                        except (ValueError, PermissionError) as error:
-                            st.error(str(error))
-            with st.expander('Candidate version history'):
-                st.dataframe(service.history(task_id), hide_index=True)
+            service.generate(task_id, FailureProvider() if failure else None)
+            st.session_state.pop(failure_key, None)
         except Exception:
-            st.warning('Candidate unavailable or invalid. Continue with manual operational review.')
-    st.divider()
-    st.subheader('Separate operational decision — supervisor authority')
-    st.caption('Evaluating a candidate does not submit this form. State transitions and evidence gates remain enforced here.')
-    operational_review(store, task_id, case)
-    with st.expander('Previous human decisions and candidate evaluations'):
-        for decision in reversed(case['decisions']):
-            st.write('**' + decision.get('scope', 'OPERATIONAL_REVIEW') + ' — ' + decision['decision_type'] + '**')
-            st.json(decision)
-    with st.expander('Audit history'):
-        st.json(case['audits'])
+            st.session_state[failure_key] = 'Generation failed or was rejected. Manual operational review remains available.'
+    if failure_key in st.session_state:
+        st.error(st.session_state[failure_key])
+    try:
+        candidate = service.latest(task_id)
+        if candidate is None:
+            st.info('No candidate available. Review the original evidence or generate a candidate.')
+        elif candidate.get('stale'):
+            st.warning('Stale candidate. The case changed. Regenerate to evaluate the current evidence.')
+        else:
+            candidate_content(candidate, case, evidence)
+            candidate_evaluation(store, task_id, candidate, evidence)
+    except Exception:
+        st.warning('Candidate unavailable or invalid. Continue with manual operational review.')
 
 
-def operational_review(store, task_id, case):
-    with st.form('review-' + task_id):
-        st.subheader('Supervisor review')
-        decision = st.selectbox('Decision', ['APPROVED', 'CORRECTED', 'REJECTED', 'UNRESOLVED'])
-        target = st.selectbox('Approved transition', [''] + sorted(ALLOWED_TRANSITIONS[case['workflow_state']]))
-        owner = st.text_input('Approved owner / team')
-        action = st.text_input('Approved next action')
+def operational_review(store, task_id, case, evidence, flags):
+    state = case['workflow_state']
+    if state == 'COMPLETED':
+        st.info('Completed task. The review and audit history is available below.')
+        return
+    prefix = f'operation-{task_id}-{state}'
+    decision = st.selectbox('Decision', ['APPROVED', 'CORRECTED', 'REJECTED', 'UNRESOLVED'], key=prefix + '-decision')
+    approving = decision in ('APPROVED', 'CORRECTED')
+    target = ''
+    if approving:
+        target = st.selectbox('Approved transition', [''] + sorted(ALLOWED_TRANSITIONS[state]),
+                              format_func=lambda value: value or 'Keep current state', key=prefix + '-target')
+    with st.form(f'{prefix}-{decision}-{target}'):
+        owner = action = ''
+        corrections = {}
+        if approving:
+            owner = st.text_input('Approved owner / team')
+            action = st.text_input('Approved next action')
+            material = st.text_input('Corrected material status (optional)')
+            if material.strip():
+                corrections['material_fixture_status'] = material
+            if any(f['code'] in CONFLICT_CODES for f in flags):
+                note = st.text_area('Conflict reconciliation rationale', help='Cite all conflicting sources and record the corrected material status to reconcile.')
+                if note.strip():
+                    corrections['conflict_resolution_note'] = note
+        ref = None
+        fields = ()
+        if target == 'WORKAROUND_ACTIVE':
+            fields = ('workaround_type', 'safety_approval_note', 'end_condition')
+            refs = [s['source_id'] for s in case['sources'] if s.get('authorization_flag') == 'SYNTHETIC']
+            ref = st.selectbox('Observation I verified supports the proposed workaround', refs, index=None,
+                               format_func=evidence.label, help='Inspect the original observation. The selected source will be cited.')
+        elif target == 'REASSIGNED':
+            fields = ('destination_context', 'return_condition', 'local_work_exhausted')
+        for field in fields:
+            value = st.text_input(title(field))
+            if value.strip():
+                corrections[field] = value
         rationale = st.text_area('Rationale / condition verification')
-        refs = st.multiselect('Supporting sources', [r['source_id'] for r in case['sources']],
-                              format_func=lambda ref: next(r['supported_fields_or_note'] for r in case['sources'] if r['source_id'] == ref))
-        material_correction = st.text_input('Corrected material status (optional)')
-        conflict_note = st.text_area('Conflict reconciliation rationale (select all conflicting sources and correct material status)')
-        st.caption('For a workaround, record its type, human safety approval, and end condition. For reassignment, record destination, return condition, and why local work is exhausted.')
-        notes = {s['source_id']: s['supported_fields_or_note'] for s in case['sources']
-                 if s.get('authorization_flag') == 'SYNTHETIC'}
-        workaround_ref = st.selectbox('Observation I verified supports the proposed workaround',
-                                      list(notes), index=None,
-                                      format_func=lambda ref: notes[ref] + ' — ' + ref,
-                                      help='Required when activating a workaround. This source will be cited in your decision. If the inspection details are missing, record an observation first.')
-        details = {field: st.text_input(field.replace('_', ' ').capitalize()) for field in
-                   ['workaround_type', 'safety_approval_note', 'end_condition', 'destination_context', 'return_condition', 'local_work_exhausted']}
-        if st.form_submit_button('Record human review'):
+        refs = st.multiselect('Supporting sources', list(evidence.numbers), format_func=evidence.label)
+        if st.form_submit_button('Record human review', type='primary'):
             try:
-                corrections = {k: v for k, v in details.items() if v.strip()}
-                if target == 'WORKAROUND_ACTIVE' and workaround_ref:
-                    corrections['workaround_evidence_ref'] = workaround_ref
-                    refs = list(dict.fromkeys([*refs, workaround_ref]))
-                if conflict_note.strip():
-                    corrections['conflict_resolution_note'] = conflict_note
-                if material_correction.strip():
-                    corrections['material_fixture_status'] = material_correction
-                store.review(task_id, case['workflow_state'], decision, target, owner, action, rationale, refs, corrections)
+                if ref:
+                    corrections['workaround_evidence_ref'] = ref
+                    refs = list(dict.fromkeys([*refs, ref]))
+                store.review(task_id, state, decision, target, owner, action, rationale, refs, corrections)
                 st.rerun()
             except (ValueError, PermissionError) as error:
                 st.error(str(error))
+
+
+def render_workbench(store, task_id, case):
+    evidence = Evidence(case['sources'])
+    service = CandidateService(store)
+    flags = inspect_case(case)
+    overview(case)
+    review_flags(flags, evidence)
+    candidate_panel(service, store, task_id, case, evidence)
+    section('evidence', 'Original evidence')
+    evidence.render()
+    with st.expander('Add source observation'):
+        with st.form('workbench-observation-' + task_id):
+            note = st.text_area('New source observation')
+            status = st.selectbox('Structured observation', [''] + list(STATUSES))
+            if st.form_submit_button('Save observation'):
+                try:
+                    store.add_observation(task_id, 'Synthetic supervisor observation', note, status or None)
+                    st.rerun()
+                except (ValueError, PermissionError) as error:
+                    st.error(str(error))
+    section('decision', 'Supervisor decision')
+    st.caption('Submitting this form records an operational decision under your signed-in identity.')
+    operational_review(store, task_id, case, evidence, flags)
+    section('history', 'Case history')
+    reviews, versions, audit = st.tabs(['Human decisions', 'Candidate versions', 'Audit events'])
+    with reviews:
+        if not case['decisions']:
+            st.caption('No human decisions recorded.')
+        decision_history(case['decisions'], evidence)
+    with versions:
+        try:
+            history = service.history(task_id)
+            if not history:
+                st.caption('No candidate versions recorded.')
+            for item in history:
+                copy(f'Candidate {item["candidate_id"]} · {when(item["generated_at"])}')
+                details({'provider': item['provider'], 'context': 'Stale' if item['stale'] else 'Current',
+                         'evaluation': 'Reviewed' if item['reviewed'] else 'Awaiting review'})
+        except Exception:
+            st.warning('Candidate history unavailable.')
+    with audit:
+        audit_history(case['audits'], evidence)

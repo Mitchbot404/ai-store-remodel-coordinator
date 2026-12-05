@@ -1,5 +1,13 @@
 # Prototype validation history
 
+## Phase 6B dashboard verification
+
+The full offline Windows suite passed **216 tests in 156.24 seconds**. The 15 new dashboard cases cover all five representative scenarios with archived bounded-mock and Run 03 outputs, three non-supervisor role views, conditional operational fields and literal rendering of source text. Archive checks confirm that each citation has an original record target, every source note is available and the proposed next step appears once. The existing workaround UI regression now waits for the selected transition to reveal its required fields. Other retained tests exercise approval gates, duplicate review protection, stale candidates and provider failure.
+
+An automated Edge walkthrough signed in to a temporary synthetic database, visited S1 through S5 and generated bounded-mock candidates. It followed the S4 conflict citations to the MISSING and ARRIVED observations, opened source details, exercised keyboard navigation and confirmed that a simulated generation failure kept manual review available. The S1 desktop overview was checked at 1365 × 960 and the narrow layout at 390 × 844. The main content and case cards fit the tested widths. On the narrow form, selecting UNRESOLVED removed approval fields. Candidate versions and audit tabs opened. All five operational case snapshots, including sources, decisions and audits, matched before and after the walkthrough.
+
+The browser walkthrough used local deterministic generation. Display tests replayed archived live outputs offline. This phase made zero new live API requests. Browser viewport verification covers the tested Edge layouts. Physical-device usability and time savings remain unmeasured. [Implementation and screenshots](phase6b.md)
+
 ## Phase 6A milestone closure on December 4, 2026
 
 The complete offline suite passed **201 tests in 151.45 seconds** on Windows. This documentation review used zero additional live API requests. The frozen dataset and reference v2 digests matched the published Run 03 values. Both archived mock results, the three published live-run records, the original protocol and worksheet template were preserved. Personal worksheets and raw journals were excluded from publication.

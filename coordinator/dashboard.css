@@ -1,0 +1,36 @@
+
+.stMainBlockContainer { max-width: 72rem; padding-top: 3.7rem; }
+.stMainBlockContainer :where(p,li,summary,h1,h2,h3) { overflow-wrap: anywhere; }
+html { scroll-padding-top: 4.5rem; }
+[id^="case-source-"], .case-section, .case-hero { scroll-margin-top: 4.5rem; }
+.case-hero,.case-nav,.case-source,.case-flag,.case-details,.case-copy { overflow-wrap: anywhere; }
+.case-hero { background:#103c42; color:#fff; border-radius:1rem; padding:1.5rem 1.75rem; }
+.case-hero small { display:block; font-weight:700; font-size:.8rem; letter-spacing:.035em; }
+.case-hero small { color:#abddd5; }
+.case-hero h2 { color:#fff; font-size:clamp(1.4rem,3vw,2rem); line-height:1.22; margin:.45rem 0; padding:0; }
+.case-hero p { white-space:pre-line; margin:.25rem 0 .9rem; }
+.case-grid { display:grid; grid-template-columns:minmax(7rem,1fr) minmax(8rem,1fr) minmax(0,2fr); gap:1rem; border-top:1px solid #517378; padding-top:1rem; }
+.case-grid b { display:block; font-size:.82rem; color:#c0e5df; margin-bottom:.25rem; }
+.case-nav,.case-links { display:flex; flex-wrap:wrap; gap:.35rem .9rem; align-items:center; }
+.case-nav { padding:.1rem 0 .5rem; }
+.case-nav a,.case-links a { font-weight:600; text-underline-offset:3px; }
+.case-nav a { display:inline-block; padding:.32rem .65rem; background:#edf5f3; border-radius:.4rem; color:#174e48; text-decoration:none; }
+.case-nav a:hover,.case-nav a:focus-visible { text-decoration:underline; }
+.case-details dl dl { display:block; margin:0; }
+.case-details dl dl dd { margin-bottom:.4rem; }
+.case-source,.case-flag { padding:.75rem 1rem; border-radius:.5rem; margin:.4rem 0; }
+.case-source { border:1px solid #798a8b; }
+.case-flag { background:#fff5da; color:#402f13; border-left:4px solid #bd8721; }
+.case-flag a { color:#3d4e61; }
+.case-source summary,.case-details summary { cursor:pointer; font-weight:600; }
+.case-copy { white-space:pre-wrap; margin:.25rem 0; }
+.case-details dl { display:grid; grid-template-columns:minmax(6rem,1fr) minmax(0,3fr); gap:.3rem 1rem; }
+.case-details dt { font-weight:600; }
+.case-details dd { margin:0; white-space:pre-wrap; }
+.case-section { font-size:1.35rem; margin:1rem 0 .2rem; padding:0; }
+@media(max-width:640px) {
+ .stMainBlockContainer {padding:3.4rem 1rem 2rem;}
+ .case-hero {padding:1rem;}
+ .case-grid,.case-details dl {grid-template-columns:1fr; gap:.35rem;}
+ .case-details dd {margin-bottom:.45rem;}
+}

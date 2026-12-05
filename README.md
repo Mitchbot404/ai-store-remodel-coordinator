@@ -48,7 +48,9 @@ See [Phase 2 controls and limitations](docs/phase2.md), [Phase 1 baseline](docs/
 
 ### Integrated supervisor review
 
-Select a task with a blocker as SUPERVISOR. The workbench places original evidence and exception flags beside the CANDIDATE package, with approved owner/action and current state above. Source IDs connect the candidate to the original observations. Generate a candidate or continue manually; simulated provider failure leaves the manual controls available.
+Sign in as SUPERVISOR and select a task with a blocker. The Phase 6B dashboard opens with the recorded state, approved owner and approved next action. Use the section links to inspect flags, candidate questions, original evidence, the operational decision or the case history. Numbered source links lead to the exact observation and timestamp in the same case. Expand source details for the original identifier. The layout stacks at phone widths.
+
+Generate a CANDIDATE summary to see the configured provider's output, or continue manually. Bounded candidates show their validated clarification questions and review recommendations. Generation options include a synthetic failure check. Conditional review forms show the fields for the selected decision and transition. [Phase 6B implementation and verification](docs/phase6b.md)
 
 Use **Record candidate evaluation only** to approve, correct, reject, or leave candidate information unresolved. Supply a rationale and supporting sources; approval/correction also requires a human-reviewed status and proposed step. These evaluations append an existing ReviewDecision with a candidate snapshot and a separately labeled audit event. They do not change operational state or approved owner/action. Use the separate **Record human review** form for operational decisions under the original permission and evidence gates.
 

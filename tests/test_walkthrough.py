@@ -73,7 +73,7 @@ def test_workbench_saves_submitted_observation_verbatim(shipment, monkeypatch):
     ref = source['source_id']
     store.review(key, 'BLOCKED', 'APPROVED', 'UNDER_REVIEW', 'Team', 'Verify', 'Delay recorded', [ref])
     app.run()
-    widget(app.selectbox, 'Approved transition').select('WORKAROUND_ACTIVE')
+    widget(app.selectbox, 'Approved transition').select('WORKAROUND_ACTIVE').run()
     widget(app.selectbox, 'Observation I verified supports the proposed workaround').select(ref)
     for label, value in [('Approved owner / team', 'Team'), ('Approved next action', 'Use temporary layout'),
                          ('Workaround type', 'Temporary display'), ('Safety approval note', 'Human inspection recorded'),
