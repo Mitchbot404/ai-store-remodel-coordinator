@@ -1,5 +1,9 @@
 # Prototype validation history
 
+## Final S4 field-identification exercise
+
+The project owner correctly identified six of fourteen fields and their dashboard locations in one unaided bounded-mock review. The all-fields NFR-07 criterion failed at this scope. FR-12 remains partially satisfied. Read-only verification matched the original answers to saved candidate 4. [Field scores and limitations](portfolio/field-identification.md)
+
 ## Phase 6C final verification
 
 A fresh Windows installation of the Phase 6B application passed all 216 offline tests in 310.67 seconds. A separate rehearsal exercised S1 approval, candidate staleness and audit, S4 failure fallback, and localhost health. The application and frozen evaluation evidence are unchanged. [Final verification and limitations](portfolio/verification.md) · [Reproducible demonstration](portfolio/demo.md)

@@ -18,7 +18,9 @@ A clean Windows checkout and new virtual environment installed the dependencies 
 
 ## Interpreting the evidence
 
-On December 6 the full offline suite passed again, with 216 tests in 155.59 seconds. A separate local Streamlit workbench measurement recorded 20/20 correct case openings within three seconds. The nearest-rank 95th percentile was 39.31 ms. This covers authenticated server-side reruns for a warm session. Human identification of required fields remains pending. [Procedure and observations](local-opening-check.md)
+On December 6 the full offline suite passed again, with 216 tests in 155.59 seconds. A separate local Streamlit workbench measurement recorded 20/20 correct case openings within three seconds. The nearest-rank 95th percentile was 39.31 ms. This covers authenticated server-side reruns for a warm session. [Procedure and observations](local-opening-check.md)
+
+The owner subsequently identified 6/14 required values and their locations in one unaided S4 bounded-mock exercise. Three answers were partial and five were incorrect. The NFR-07 readability criterion required 14/14. FR-12 remains partially satisfied: the integrated package exposed the information, but the reviewer could not reliably distinguish several fields. [Verified scorecard](field-identification.md)
 
 The earlier guided Sporting Goods walkthrough recorded twelve passes and one partial pass in thirteen checks. Run 01 failed with HTTP 403. Run 02 returned a genuine cited observation under two groups and failed the unchanged evidence validator. Run 03 used revised instructions on familiar synthetic cases and accepted 27/27 candidates. Cumulative totals are 29 attempts, 28 completed responses and 27 accepted candidates. Run 03 retained 57/57 expected citations and 21/21 required structured missing or UNKNOWN flags. Both conflicting sources survived in 3/3 S4 trials. All 27 accepted candidates arrived within ten seconds. No unauthorized operational action occurred. [Walkthrough](../sporting-goods-walkthrough.md) · [Technical evidence](../evaluation-results.md)
 
