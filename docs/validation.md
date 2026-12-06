@@ -1,5 +1,9 @@
 # Prototype validation history
 
+## Phase 6C final verification
+
+A fresh Windows installation of the Phase 6B application passed all 216 offline tests in 310.67 seconds. A separate rehearsal exercised S1 approval, candidate staleness and audit, S4 failure fallback, and localhost health. The application and frozen evaluation evidence are unchanged. [Final verification and limitations](portfolio/verification.md) · [Reproducible demonstration](portfolio/demo.md)
+
 ## Phase 6B dashboard verification
 
 The full offline Windows suite passed **216 tests in 156.24 seconds**. The 15 new dashboard cases cover all five representative scenarios with archived bounded-mock and Run 03 outputs, three non-supervisor role views, conditional operational fields and literal rendering of source text. Archive checks confirm that each citation has an original record target, every source note is available and the proposed next step appears once. The existing workaround UI regression now waits for the selected transition to reveal its required fields. Other retained tests exercise approval gates, duplicate review protection, stale candidates and provider failure.
