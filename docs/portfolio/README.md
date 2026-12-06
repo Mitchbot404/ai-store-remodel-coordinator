@@ -8,6 +8,7 @@ A late fixture shipment can leave a supervisor with three different questions. W
 | [Source repository and setup](../../README.md) | Python/Streamlit application, SQLite persistence, configuration, tests, license and contribution guide. |
 | [Run the local demonstration](demo.md) | Create an isolated database. Follow S1 from evidence to a supervisor decision, then use S4 to inspect a conflict and exercise failure fallback. |
 | [Final verification](verification.md) | Clean-install results, scope of the tests, evidence boundaries and remaining course responsibilities. |
+| [Local record-opening measurements](local-opening-check.md) | Prespecified procedure, all 20 observed openings and the scope of the three-second response target. |
 | [Technical evaluation](../evaluation-results.md) and [personal usability questionnaire](../personal-usability-evaluation.md) | Compare the reproducible technical outcomes to the project owner's qualitative observations. |
 | [Phase 6B dashboard and screenshots](../phase6b.md) | Inspect the workbench at desktop and phone sizes. |
 
