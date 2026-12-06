@@ -1,61 +1,60 @@
-# Remodel Issue and Material Readiness Coordinator
+# AI-Assisted Store Remodel Issue and Material Readiness Coordinator
 
-**Final project review:** Start with the [portfolio](docs/portfolio/README.md) for the final PDF report, tested local demonstration and verification record. The Phase 6B dashboard is the final application baseline. A fresh Phase 6C installation passed all 216 offline tests.
+When a fixture shipment misses its delivery window, the next shift needs to know what is missing, who is following up and which temporary changes will need to be reversed. This CEN 4010 prototype keeps the original observations, open questions and supervisor-approved action together on one remodel task.
 
-CEN 4010 Final Project: a bounded issue tracker for coordinating a remodel task when fixtures or materials are unavailable. Based on the Assignment 2 Solution Design Report. Synthetic data only; no employer integrations or confidential data.
+**[Final Solution Design Report (PDF)](docs/portfolio/solution-design-report.pdf) · [Run the local demonstration](docs/portfolio/demo.md) · [Project portfolio](docs/portfolio/README.md)**
 
-Phases 1–5 implement task and blocker intake, authenticated approvals, exception flags, candidate-only summaries and an integrated supervisor review package. Phase 6A closed as a development milestone after 29 live attempts across three runs, including 27/27 validated candidates in Run 03. In a retrospective review of five scenarios, the project owner found live assistance easier to understand and its recommendations too generic. The planned timed comparison was incomplete. Human-confirmed accuracy and measured productivity gains remain unestablished. [Phase 6A results and rubric gaps](docs/phase6a.md) · [Personal questionnaire](docs/personal-usability-evaluation.md) · [Phase 6B implementation plan](docs/phase6b-plan.md)
+![Phase 6B supervisor dashboard showing a synthetic fixture delay, its recorded state, approved owner and next action](docs/images/phase6b-desktop.png)
 
-## Setup
+## What a reviewer can do
 
-Use Python 3.11 or later, from this directory:
+- **Record a blocker.** An associate can create a task and attach an observation. Stocking/support can add shipment evidence. Contradictory observations retain their individual sources and timestamps.
+- **Inspect the case.** The dashboard brings the current state, missing information, conflicts, timing flags and approval history into one view. A supervisor can follow a candidate's citation back to the original observation.
+- **Evaluate a suggestion and make a decision separately.** A supervisor can correct or reject a candidate while the blocker stays open. An operational change requires a separate supervisor submission with supporting evidence. The audit records the decision and state change.
+
+## Run the synthetic demo on Windows
+
+Use PowerShell with Git, the Python launcher (`py`) and Python 3.11 or later. Dependency installation requires internet access. The seeded demonstration runs on localhost with a deterministic mock and requires no API key or paid requests.
 
 ```powershell
+git clone https://github.com/Mitchbot404/ai-store-remodel-coordinator.git
+cd ai-store-remodel-coordinator
 py -m venv .venv
-.venv\Scripts\python -m pip install -r requirements-dev.txt
-.venv\Scripts\python manage_users.py associate "Associate"
-.venv\Scripts\python manage_users.py supervisor "Supervisor/Manager"
-.venv\Scripts\python -m streamlit run app.py
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+
+$env:CANDIDATE_PROVIDER = 'mock_bounded'
+$env:OPENAI_LIVE_ENABLED = 'no'
+$env:REMODEL_DB = Join-Path (Get-Location) ('data/demo-' + [guid]::NewGuid() + '.sqlite3')
+.\.venv\Scripts\python.exe create_demo.py $env:REMODEL_DB
+.\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-Account creation prompts for a password; there are no default credentials. Additional roles are `Stocking/Support` and `Technical/System Owner`. Open http://127.0.0.1:8501 and sign in. Data stays in the ignored `data/prototype.sqlite3`. For a separate database, set `REMODEL_DB` and pass the same path to account provisioning with `--database`.
+At the setup prompt, choose a disposable password of at least 12 characters. Open [the local app](http://127.0.0.1:8501) and sign in as `SUPERVISOR` with that password. Start with **S1** to trace a delayed shipment through human approval. Switch to **S4** to inspect two conflicting sources and try simulated provider failure. The five seeded scenarios share the new local database. To start over, stop Streamlit with Ctrl+C and rerun from the line that assigns a new database path. [Step-by-step demo and expected results](docs/portfolio/demo.md)
+
+Run the complete offline suite from the repository root in a **new PowerShell window** after installation. The tests use temporary synthetic databases and test providers.
 
 ```powershell
-.venv\Scripts\python -m pytest -q
+.\.venv\Scripts\python.exe -m pytest -q
 ```
 
-## Demonstration
+## Architecture and authority
 
-To create all five synthetic scenarios in a **new** local database, run:
+The Python/Streamlit interface calls authenticated services in `coordinator/`. The operational store checks the role, evidence and permitted state transition before writing a decision and its audit events together in SQLite. Deterministic exception checks flag incomplete, conflicting or overdue cases for review. Only the supervisor/manager role can approve ownership, next actions, workarounds, reassignment, resolution or completion. The technical/system owner has no operational approval authority. [Workflow controls](docs/phase2.md) · [Completed Phase 6B dashboard](docs/phase6b.md)
 
-```powershell
-.venv\Scripts\python create_demo.py data/scenarios.sqlite3
-$env:REMODEL_DB = 'data/scenarios.sqlite3'
-.venv\Scripts\python -m streamlit run app.py
-```
+The optional candidate service passes bounded case context to a provider. Validation checks the returned selections against eligible evidence and renders cited information locally. Candidate versions are stored separately from operational records. A changed case makes an earlier candidate stale, and provider failure leaves manual review available. In the demo, `mock_bounded` selects evidence and review questions deterministically. The live figures below come from previously recorded GPT-5.4 mini requests on synthetic cases. [AI evaluation evidence](docs/evaluation-results.md)
 
-The setup prompts for a local demo password. Sign in with ASSOCIATE, SUPPORT, SUPERVISOR, or TECHNICAL and that password. The command refuses to overwrite an existing database. Never reuse a real account password. Database files and sessions must remain local. Automated tests use disposable credentials only in temporary test databases; they are not application defaults.
+## Final validation
 
-As an associate, create a synthetic task with a project, area, description, sequence/date, required items, and any available source note. Report a source-backed blocker: READY becomes BLOCKED. Add an observation. Sign out and sign in as a supervisor. Select the task and source, enter an owner, next action, and rationale, and approve UNDER_REVIEW. Review the saved decision and audit history. From UNDER_REVIEW choose waiting, a documented workaround, reassignment, or evidence-backed resolution. Only RESOLVED can advance to COMPLETED. Rejected/unresolved reviews must leave approval fields blank and retain the current state.
+| Check | Observed result |
+| --- | --- |
+| Offline regression suite | 216 tests passed. [Final verification](docs/portfolio/verification.md) |
+| Archived live evaluation | Run 03 validated 27/27 candidates. Across three runs there were 29 API attempts, 28 completed responses and 27 accepted candidates. Run 01 returned HTTP 403. Run 02 repeated a genuine source ID and failed validation. [Run evidence](docs/evaluation-results.md) |
+| Local record opening | 20/20 warm server-side case openings returned the correct dashboard within three seconds. The measurement excludes browser painting and human review time. [Procedure and timings](docs/portfolio/local-opening-check.md) |
+| Prompt-free field identification | The owner identified 6/14 fields with both the correct value and location on one S4 mock candidate. The 14/14 target was missed. [Verified scorecard](docs/portfolio/field-identification.md) |
+| Personal usability | The owner preferred live assistance for understanding the case and found the recommendations too generic. The retrospective questionnaire leaves comparative productivity and human-confirmed semantic accuracy unmeasured. [Owner's observations](docs/personal-usability-evaluation.md) |
 
-## Architecture
+## Scope and limitations
 
-Streamlit provides intake, source/history viewing, and human review. `coordinator/models.py` preserves the five report structures and eight-state graph. `coordinator/store.py` enforces authorization, validation, and transactional persistence. `coordinator/auth.py` verifies passwords and expiring sessions. `manage_users.py` is a trusted local account-provisioning command. Review decisions and transitions append audit history; original source records are retained.
+The prototype supports one blocker per task, with multiple observations, candidate versions and review decisions. A candidate can direct attention to evidence or suggest a clarification. Fixture safety and operational approvals remain human decisions. Structured checks can miss uncertainty expressed only in free text.
 
-`coordinator/exceptions.py` raises deterministic missing/conflicting/timing flags without changing state. `coordinator/candidates.py` supplies the provider interface, exact source-matching validation, and separate candidate storage. A supervisor can generate a clearly labeled CANDIDATE summary or simulate provider failure. Human approval remains required for consequential transitions; candidates cannot change state, ownership, next action, safety decisions, reassignment, workarounds, resolution, or completion.
-
-The original generic HTTPS provider adapter remains available for its custom endpoint contract. The new OpenAI Responses adapter uses GPT-5.4 mini and environment-only credentials. Live requests require reference-review and enablement gates, with a cumulative $2/30-request conservative budget. The canonical package still uses exact-template validation; a separate bounded analysis permits evidence selection/order/grouping and review-only codes. Neither accepts novel model-written factual prose. See [Phase 6A](docs/phase6a.md) and [secure local configuration](docs/provider-configuration.md). All three live runs are recorded in the technical evaluation.
-
-See [Phase 2 controls and limitations](docs/phase2.md), [Phase 1 baseline](docs/phase1.md), and [validation evidence](docs/validation.md). The prototype is localhost-only and synthetic-only. It has no MFA, login throttling, enterprise identity, or per-project access partitioning. Local administrators remain trusted. One blocker per task remains the bounded lifecycle model.
-
-### Integrated supervisor review
-
-Sign in as SUPERVISOR and select a task with a blocker. The Phase 6B dashboard opens with the recorded state, approved owner and approved next action. Use the section links to inspect flags, candidate questions, original evidence, the operational decision or the case history. Numbered source links lead to the exact observation and timestamp in the same case. Expand source details for the original identifier. The layout stacks at phone widths.
-
-Generate a CANDIDATE summary to see the configured provider's output, or continue manually. Bounded candidates show their validated clarification questions and review recommendations. Generation options include a synthetic failure check. Conditional review forms show the fields for the selected decision and transition. [Phase 6B implementation and verification](docs/phase6b.md)
-
-Use **Record candidate evaluation only** to approve, correct, reject, or leave candidate information unresolved. Supply a rationale and supporting sources; approval/correction also requires a human-reviewed status and proposed step. These evaluations append an existing ReviewDecision with a candidate snapshot and a separately labeled audit event. They do not change operational state or approved owner/action. Use the separate **Record human review** form for operational decisions under the original permission and evidence gates.
-
-Evidence or operational-context changes mark older candidates stale and prevent their evaluation. Regeneration preserves previous versions. Candidate history and prior human decisions remain accessible in the same view. See [Phase 5 implementation and evaluation limitations](docs/phase5.md).
-
-Repository: [Mitchbot404/ai-store-remodel-coordinator](https://github.com/Mitchbot404/ai-store-remodel-coordinator). See [Phase 4 candidate controls and provider configuration](docs/phase4.md) and [Phase 3 exception rules and demo instructions](docs/phase3.md).
+Use synthetic records only. The app binds to loopback, keeps accounts and sessions local, and trusts the machine administrator. It has no enterprise identity integration, MFA, login throttling or per-project access isolation. Local databases, credentials and personal worksheets belong outside version control. [Source on GitHub](https://github.com/Mitchbot404/ai-store-remodel-coordinator) · [Contribution guidance](CONTRIBUTING.md) · [License](LICENSE)

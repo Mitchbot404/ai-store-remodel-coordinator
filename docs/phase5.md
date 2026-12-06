@@ -1,5 +1,7 @@
 # Phase 5: Supervisor Review Package and Full Integration
 
+Historical implementation record. The later technical evaluation and completed dashboard are linked in the [final portfolio](portfolio/README.md).
+
 Implemented November 25, 2026 (local time). Phase 6 has not started. The Assignment 2 Solution Design Report remains the design baseline; all scenario records are synthetic.
 
 ## Workflow and authority

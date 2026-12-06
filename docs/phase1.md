@@ -1,5 +1,7 @@
 # Phase 1 implementation record
 
+Phase 1 scope only. Supervisor review, candidate summaries and the final dashboard were added in later phases. [Completed prototype](../README.md)
+
 Baseline: CEN4010_Assignment2.pdf, section 7.2 (fields), 7.3 (transitions), 7.4 (authority), and section 8 (incremental implementation). Course handouts describe the complete final submission; they do not override the user's instruction to stop after Phase 1.
 
 | Requirement | Phase 1 evidence |

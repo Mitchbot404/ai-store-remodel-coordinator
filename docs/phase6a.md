@@ -1,5 +1,7 @@
 # Phase 6A live integration and evaluation
 
+This milestone records the evidence and course interpretation at Phase 6A closeout. For the subsequent field-identification result and final submission materials, see the [final verification](portfolio/verification.md) and [portfolio](portfolio/README.md).
+
 **Development milestone closed December 4, 2026, with a documented human-evaluation deviation.** The owner reviewed all five representative scenarios and supplied eight retrospective responses. Live assistance was easier for the owner to understand, though its recommendations felt generic. The planned timed comparison was incomplete. [Questionnaire and limits](personal-usability-evaluation.md) · [Phase 6B plan](phase6b-plan.md)
 
 ## Consolidated evidence

@@ -1,5 +1,7 @@
 # Phase 6B supervisor dashboard implementation plan
 
+Historical plan. The [completed dashboard implementation](phase6b.md) includes screenshots and verification results.
+
 The owner repeatedly moved between records to reconstruct a case. The Sporting Goods walkthrough also identified raw JSON, wide layouts, long forms and hard-to-read histories. The proposed work changes how a supervisor reads and reviews one blocker within the existing Streamlit workbench. [Personal usability findings](personal-usability-evaluation.md) · [Walkthrough](sporting-goods-walkthrough.md)
 
 | Order | Proposed change | Verification before accepting the change |

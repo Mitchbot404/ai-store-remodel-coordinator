@@ -1,5 +1,7 @@
 # Phase 3 exceptions and representative scenarios
 
+This phase record describes the rules implemented before AI assistance. The same scenarios feature in the [final local demonstration](portfolio/demo.md).
+
 Baseline: Assignment 2 FR-03/05, sections 7.3 and 7.6, and S1–S5. No AI, new architecture, safety automation, staffing automation, or resolution automation.
 
 ## Use

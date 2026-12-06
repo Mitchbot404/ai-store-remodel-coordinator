@@ -1,5 +1,7 @@
 # Phase 4 bounded candidate summarization
 
+Historical implementation record. For the completed review interface and subsequent provider evaluation, see the [final portfolio](portfolio/README.md).
+
 The Assignment 2 CandidateReviewPackage structure is implemented in coordinator/candidates.py. No AI-generated action can become an operational approval. Phase 5 has not begun.
 
 ## Workflow and authority

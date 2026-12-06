@@ -1,5 +1,7 @@
 # Local Windows provider configuration
 
+This page records configuration used for the Phase 6A provider evaluation. The [instructor demo](portfolio/demo.md) uses the local bounded mock and requires no provider credential.
+
 The prototype runs locally from the Windows repository. `.streamlit/config.toml` binds Streamlit to `127.0.0.1`; GitHub hosts source and CI, not the running application. No cloud deployment is configured. The Phase 6A preparation check found no listeners on local ports 8501–8505. This describes that check, not a permanent service status.
 
 ## Secure key entry

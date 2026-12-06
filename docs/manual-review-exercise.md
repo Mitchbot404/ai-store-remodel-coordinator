@@ -1,5 +1,7 @@
 # Small supervisor-review exercise
 
+Historical 15-trial protocol. The owner completed a [retrospective questionnaire](personal-usability-evaluation.md) and later a [separate 14-field identification exercise](portfolio/field-identification.md).
+
 Use the numbered links at the end of your local START.md. Open one worksheet, start your timer, answer in that file, record the measured time, then save it before opening the next. The generator protects previously created worksheets from overwrite. [Experiment instructions](https://github.com/Mitchbot404/ai-store-remodel-coordinator/blob/main/docs/live-evaluation.md)
 
 Use the **run 03 packet** for the manual/mock/live comparison. Trials 3, 5, 7, 11 and 13 contain the actual validated first-repetition live packages for S1–S5. The mock trials use the archived bounded mock. Rate each assigned display and cite the original evidence when judging a candidate. The question and next-step wording is rendered locally from the model's selected codes. Judge whether the evidence selection and arrangement helped you. Keep any earlier run 01/02 fallback notes separate and report prior exposure. Avoid pooling repeated trials across packets.

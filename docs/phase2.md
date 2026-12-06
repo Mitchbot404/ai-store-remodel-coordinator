@@ -1,5 +1,7 @@
 # Phase 2 human review and workflow controls
 
+Phase 2 established these approval controls before candidate generation was added. [Final architecture and verification](portfolio/README.md)
+
 The authoritative baseline remains Assignment 2 sections 7.2–7.4. No AI or automatic operational decision making is included.
 
 ## Workflow
