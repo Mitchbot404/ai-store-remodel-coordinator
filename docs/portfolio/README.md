@@ -5,7 +5,6 @@ A late fixture shipment can leave a supervisor with three different questions. W
 | Inspect | What to look for |
 | --- | --- |
 | [Final Solution Design Report (PDF)](solution-design-report.pdf) | First-hand problem evidence, design alternatives, architecture and workflow, functional and quality requirements, validation and limitations. |
-| [Presentation with speaker notes (PowerPoint)](final-presentation.pptx) | Eight slides including a synthetic case, an architecture diagram and all three live evaluation runs. Download to view presenter notes. |
 | [Source repository and setup](../../README.md) | Python/Streamlit application, SQLite persistence, configuration, tests, license and contribution guide. |
 | [Run the local demonstration](demo.md) | Create an isolated database. Follow S1 from evidence to a supervisor decision, then use S4 to inspect a conflict and exercise failure fallback. |
 | [Final verification](verification.md) | Clean-install results, scope of the tests, evidence boundaries and remaining course responsibilities. |

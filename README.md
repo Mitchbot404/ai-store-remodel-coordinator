@@ -1,6 +1,6 @@
 # Remodel Issue and Material Readiness Coordinator
 
-**Final project review:** Start with the [portfolio](docs/portfolio/README.md) for the final report, presentation with notes, tested local demonstration and verification record. The Phase 6B dashboard is the final application baseline. A fresh Phase 6C installation passed all 216 offline tests.
+**Final project review:** Start with the [portfolio](docs/portfolio/README.md) for the final PDF report, tested local demonstration and verification record. The Phase 6B dashboard is the final application baseline. A fresh Phase 6C installation passed all 216 offline tests.
 
 CEN 4010 Final Project: a bounded issue tracker for coordinating a remodel task when fixtures or materials are unavailable. Based on the Assignment 2 Solution Design Report. Synthetic data only; no employer integrations or confidential data.
 

@@ -1,6 +1,6 @@
 # Final application verification
 
-December 5, 2026. The application under test was commit `ddbe975f61d161e21773bcf95f32ab6070e0a7d3`. The final packaging changes concern documentation and presentation assets.
+December 5, 2026. The application under test was commit `ddbe975f61d161e21773bcf95f32ab6070e0a7d3`. The final packaging changes concern the report and supporting documentation.
 
 ## Clean installation and targeted review
 
@@ -24,8 +24,8 @@ The project owner preferred live assistance for comprehension and found its reco
 
 ## Course evidence and student responsibilities
 
-The Final Project brief calls for an updated report, GitHub repository, running prototype and final presentation with portfolio evidence. The portfolio indexes all four and uses the permitted local-demo route. The report traces Assignment 2 requirements to implementation evidence and identifies design changes. First-hand field experience supports problem reality. Independent stakeholder discovery and measured productivity improvement remain evidence gaps.
+The instructor specifies three deliverables. The report PDF links the source repository and the reliable local run instructions. The repository index provides supplementary navigation. The primary grading evidence is in the report and repository.
 
-The owner reviews and personalizes the report's demonstration description, confirms the first-person material and speaker notes, delivers the presentation and handles submission. The available brief specifies no presentation time, slide count, report page limit, recording requirement or ZIP rule. Separate instructor feedback and final-project checkpoint submissions could not be independently identified in the available materials. Assignment 2's feedback-response summary is secondary evidence.
+The report incorporates the original Assignment 1 and 2 grading feedback. It shows the firsthand incident and approximate frequency, compares three alternatives, explains the single-blocker boundary, and traces the active-workaround recovery path to the implemented state machine. The owner's retrospective usability assessment is the only personal assessment. Independent supervisor feedback and measured productivity improvement remain open.
 
-AI assistance included preparing the final drafts and checking code paths, test outcomes and source traceability. Personal judgments in the report derive from previously recorded owner feedback.
+The student verifies the firsthand account, the explanation of how the system works and the AI assistance disclosure before submission. The student also checks any separate Canvas fields. AI assistance included drafting and checking documentation against the implementation and retained evidence.

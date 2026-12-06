@@ -1,6 +1,6 @@
 # Local demonstration
 
-Use a new PowerShell window on Windows with Git and Python 3.11 or later. Run from a directory where you can create a checkout. Install the dependencies before presenting. The application binds to localhost. The demonstration uses a bounded deterministic mock and synthetic records. It requires no model credential.
+Use a new PowerShell window on Windows with Git and Python 3.11 or later. Run from a directory where you can create a checkout. Install the dependencies before opening the prototype. The application binds to localhost. The demonstration uses a bounded deterministic mock and synthetic records. It requires no model credential.
 
 ```powershell
 git clone https://github.com/Mitchbot404/ai-store-remodel-coordinator.git
@@ -15,7 +15,7 @@ $env:REMODEL_DB = Join-Path (Get-Location) ('data/demo-' + [guid]::NewGuid() + '
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-At the hidden prompt, choose a disposable password of at least 12 characters. Open http://127.0.0.1:8501 or the local address printed in the console. Sign in as **SUPERVISOR** with that password. The seeder creates S1–S5 and refuses to overwrite an existing database. For a fresh rehearsal, stop with Ctrl+C and repeat from the line that assigns a new database path. The first generated version number and the timestamps depend on the database.
+At the hidden prompt, choose a disposable password of at least 12 characters. Open http://127.0.0.1:8501 or the local address printed in the console. Sign in as **SUPERVISOR** with that password. The seeder creates S1–S5 and refuses to overwrite an existing database. For a fresh demonstration, stop with Ctrl+C and repeat from the line that assigns a new database path. The first generated version number and the timestamps depend on the database.
 
 | Step | Action | What to show and say |
 | --- | --- | --- |
@@ -27,5 +27,3 @@ At the hidden prompt, choose a disposable password of at least 12 characters. Op
 | 6. Show the exception | Switch to S4, generate a candidate and follow the conflict citations for MISSING and ARRIVED. Open **Generation options**, enable simulated failure and generate again. | “Both observers remain on the record. A simulated failure produces an error, leaves the existing candidate available, and preserves manual supervisor review.” |
 
 For the archived live comparison, open [Run 03 results](../../evaluation/results/live-run-03.json) or the [technical findings](../evaluation-results.md). Label this evidence as saved output from the earlier pinned model run. The local demo generates no new live result.
-
-The original Final Project brief accepts a reliable local run path. If the instructor separately requests a recording, rehearse using a fresh database, sign in before starting capture, record only the synthetic application window, narrate steps 1–6, and play back the recording to verify legibility and absence of secrets before sharing. The student delivers the presentation and submits the approved files.
